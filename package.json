@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:policies": "vitest run backend/tests/api/policies"
+    "test:policies": "vitest run backend/tests/api/policies",
+    "test:health": "vitest run backend/tests/api/health.test.js"
   },
   "devDependencies": {
     "rollup": "npm:@rollup/wasm-node@^4.70.0",

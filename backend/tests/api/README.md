@@ -20,11 +20,13 @@ Tests in this folder execute within the Pytest test runner framework. They targe
 
 | Item        | Type   | Purpose                                        | Required/Optional |
 |-------------|--------|------------------------------------------------|-------------------|
+| health.test.js | File | General backend health endpoint tests          | Required          |
 | attendance  | Folder | API endpoint tests for the Attendance module   | Required          |
 | employees   | Folder | API endpoint tests for the Employees module    | Required          |
 | holidays    | Folder | API endpoint tests for the Holidays module     | Required          |
 | integration | Folder | API endpoint tests for the Integration Gateway | Required          |
 | leave       | Folder | API endpoint tests for the Leave module        | Required          |
+| policies    | Folder | API endpoint tests for the Policies module     | Required          |
 | wfh         | Folder | API endpoint tests for the WFH module          | Required          |
 
 ## 6. File Responsibilities

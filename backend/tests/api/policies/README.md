@@ -2,7 +2,7 @@
 
 ## 1. What Is This Folder?
 
-Black-box HTTP API automation tests for the **Policies** module (`POL-API-014`) and the Integration Gateway health endpoint (`GET /health`), written in JavaScript using **Vitest** and native `fetch()`.
+Black-box HTTP API automation tests for the **Policies** module (`POL-API-014`), written in JavaScript using **Vitest** and native `fetch()`. (The general Integration Gateway health check lives separately in [../health.test.js](../health.test.js).)
 
 ## 2. Why Do We Need It?
 
@@ -10,9 +10,7 @@ It verifies that the live FastAPI endpoints enforce HTTP status codes, JSON requ
 
 ## 3. Main Responsibility
 
-Maintaining isolated, deterministic HTTP test suites:
-- [policy_category.test.js](policy_category.test.js) for **POL-API-014 (`POST /api/v1/policy-categories`)** only.
-- [health.test.js](health.test.js) for **`GET /health`** only.
+Maintaining an isolated, deterministic HTTP test suite in [policy_category.test.js](policy_category.test.js) for **POL-API-014 (`POST /api/v1/policy-categories`)** only. (`GET /health` is tested independently in [../health.test.js](../health.test.js).)
 
 ## 4. How It Works
 
@@ -20,7 +18,7 @@ Vitest loads configuration from [config.js](config.js) and fixtures/builders fro
 
 ### Verified Backend Contract (`POL-API-014`)
 
-- **Endpoint**: `POST /api/v1/policy-categories` (`GET /health` is tested separately in `health.test.js`)
+- **Endpoint**: `POST /api/v1/policy-categories` (`GET /health` is tested separately in [../health.test.js](../health.test.js))
 - **Authentication**: `Authorization: Bearer <token>` (case-insensitive `bearer` scheme; requires `APP_ENV=local` and `EMP_ENABLE_MOCK_AUTH=true`)
 - **Authorization**: Only active `HR` callers with `policies:category:create` permission (`403 FORBIDDEN` for `EMPLOYEE`, `ADMIN`, `SUPER_ADMIN`, or `HR` without permission)
 - **Request Headers**: `Content-Type: application/json` (`415` otherwise), optional `Idempotency-Key` (`1..255` non-whitespace chars), optional `X-Request-Id` (`<= 128` printable chars)
@@ -32,24 +30,23 @@ Vitest loads configuration from [config.js](config.js) and fixtures/builders fro
 ## 5. What This Folder Contains
 
 ```text
-backend/tests/api/policies/
-├── .gitkeep                 # Git directory placeholder
-├── config.js                # Base URL, endpoint paths, timeout, env guards, mock token lookup
-├── test-data.js             # Unique generators, payload builders, and scenario fixture matrices
-├── policy_category.test.js  # Vitest suite strictly for POL-API-014 (/api/v1/policy-categories)
-├── health.test.js           # Vitest suite strictly for GET /health
-└── README.md                # Full QA setup, maintenance, execution, and result guide
+backend/tests/api/
+├── health.test.js               # Independent Vitest suite strictly for GET /health
+└── policies/
+    ├── config.js                # Base URL, endpoint paths, timeout, env guards, mock tokens
+    ├── test-data.js             # Unique generators, payload builders, and fixture matrices
+    ├── policy_category.test.js  # Vitest suite strictly for POL-API-014
+    └── README.md                # Full QA setup, maintenance, execution, and result guide
 ```
 
 ## 6. File Responsibilities
 
 | File | Purpose | Used By |
 |---|---|---|
-| `.gitkeep` | Preserves the directory in Git version control. | Git VCS |
-| `config.js` | Centralizes local URL, endpoints, timeout, env validation, and mock token config. | `test-data.js`, `policy_category.test.js`, `health.test.js` |
+| `../health.test.js` | Executes the general backend `GET /health` availability check independently. | Vitest CLI (`npm run test:health`) |
+| `config.js` | Centralizes local URL, endpoints, timeout, env validation, and mock token config. | `test-data.js`, `policy_category.test.js` |
 | `test-data.js` | Stores unique data generators, `buildCreateCategoryBody()`, and parameterized error data sets. | `policy_category.test.js` |
-| `policy_category.test.js` | Executes positive and negative HTTP API tests for `POL-API-014`. | Vitest CLI |
-| `health.test.js` | Executes the `GET /health` availability check independently from category tests. | Vitest CLI |
+| `policy_category.test.js` | Executes positive and negative HTTP API tests for `POL-API-014`. | Vitest CLI (`npm run test:policies`) |
 | `README.md` | Documents dependencies, startup, env vars, test data maintenance, commands, and results. | QA & Developers |
 
 ## 7. Required Dependencies
@@ -135,19 +132,19 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8000/health"
 
 From the repository root (`C:\Users\hp\Desktop\API-design`):
 
-- **Run all Policies API tests (`policy_category.test.js` + `health.test.js`) with verbose output:**
+- **Run only Policies API tests (`policy_category.test.js`) with verbose output:**
 ```powershell
 npm run test:policies -- --reporter=verbose
 ```
 
-- **Run only `POL-API-014` tests (`policy_category.test.js`):**
+- **Run only general backend Health API tests (`../health.test.js`):**
 ```powershell
-npx vitest run backend/tests/api/policies/policy_category.test.js --reporter=verbose
+npm run test:health -- --reporter=verbose
 ```
 
-- **Run only Health API tests (`health.test.js`):**
+- **Run all Vitest suites across `backend/tests/api/`:**
 ```powershell
-npx vitest run backend/tests/api/policies/health.test.js --reporter=verbose
+npm test -- --reporter=verbose
 ```
 
 - **Run only `POL-API-014` Positive test cases (`6` cases):**
@@ -162,8 +159,9 @@ npx vitest run backend/tests/api/policies/policy_category.test.js -t "returns 40
 
 ## 14. How to Understand Test Results
 
-- `Test Files  2 passed (2)`: Both `health.test.js` and `policy_category.test.js` completed with zero failures.
-- `Tests  40 passed (40)` (or `39` in `policy_category.test.js` + `1` in `health.test.js`): Total collected and executed assertions.
+- `npm run test:policies` → `Test Files  1 passed (1)`, `Tests  39 passed (39)`.
+- `npm run test:health` → `Test Files  1 passed (1)`, `Tests  1 passed (1)`.
+- `npm test` → `Test Files  2 passed (2)`, `Tests  40 passed (40)`.
 - `skipped`: Appears only when filtering with `-t`; full runs should show `0` skipped.
 - **Common Failures**:
   - `fetch failed` / `ECONNREFUSED`: Backend server is not running on `127.0.0.1:8000`.
